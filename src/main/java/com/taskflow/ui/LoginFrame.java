@@ -144,11 +144,11 @@ public class LoginFrame extends JFrame {
 
                     Session session = get();
 
-                    JOptionPane.showMessageDialog(
-                            LoginFrame.this,
-                            "Bienvenue " + session.getFullName()
-                            + "\nRole : " + session.getRole()
-                    );
+                    MainFrame mainFrame = new MainFrame(session);
+
+                    mainFrame.setVisible(true);
+
+                    LoginFrame.this.dispose();
 
                 } catch (ExecutionException e) {
 
