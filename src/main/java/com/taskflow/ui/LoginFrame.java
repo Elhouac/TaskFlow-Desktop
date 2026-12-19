@@ -81,12 +81,13 @@ public class LoginFrame extends JFrame {
 
         loginButton.addActionListener(e -> login());
 
-        registerButton.addActionListener(e ->
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Inscription bientot disponible"
-                )
-        );
+        registerButton.addActionListener(e -> {
+
+    RegisterAdminDialog dialog =
+            new RegisterAdminDialog(this);
+
+    dialog.setVisible(true);
+     });
 
         getRootPane().setDefaultButton(loginButton);
 
