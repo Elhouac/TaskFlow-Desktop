@@ -2,6 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+
 package com.taskflow.ui;
 
 import com.taskflow.model.Role;
@@ -46,31 +47,34 @@ public class MainFrame extends JFrame {
                 new Color(244, 246, 250)
         );
 
+        // Modules reserves a l'administrateur
         if (session.getRole() == Role.ADMIN) {
 
             contentPanel.add(
-                    createPage("Dashboard"),
+                    new DashboardPanel(session),
                     "dashboard"
             );
 
             contentPanel.add(
-                    createPage("Membres"),
+                    new MembersPanel(session),
                     "members"
             );
         }
 
+        // Modules accessibles aux deux roles
         contentPanel.add(
-                createPage("Projets"),
+                new ProjectsPanel(session),
                 "projects"
         );
 
         contentPanel.add(
-                createPage("Taches"),
+                new TasksPanel(session),
                 "tasks"
         );
 
         add(contentPanel, BorderLayout.CENTER);
 
+        // Page affichee apres la connexion
         if (session.getRole() == Role.ADMIN) {
             cardLayout.show(contentPanel, "dashboard");
         } else {
@@ -99,6 +103,7 @@ public class MainFrame extends JFrame {
         sidebar.add(logo);
         sidebar.add(Box.createVerticalStrut(35));
 
+        // Dashboard : ADMIN uniquement
         if (session.getRole() == Role.ADMIN) {
 
             sidebar.add(
@@ -106,10 +111,12 @@ public class MainFrame extends JFrame {
             );
         }
 
+        // Projets : ADMIN et MEMBER
         sidebar.add(
                 createMenuButton("Projets", "projects")
         );
 
+        // Membres : ADMIN uniquement
         if (session.getRole() == Role.ADMIN) {
 
             sidebar.add(
@@ -117,12 +124,14 @@ public class MainFrame extends JFrame {
             );
         }
 
+        // Taches : ADMIN et MEMBER
         sidebar.add(
                 createMenuButton("Taches", "tasks")
         );
 
         sidebar.add(Box.createVerticalGlue());
 
+        // Informations de l'utilisateur connecte
         JLabel userLabel =
                 new JLabel(session.getFullName());
 
@@ -139,6 +148,7 @@ public class MainFrame extends JFrame {
         sidebar.add(roleLabel);
         sidebar.add(Box.createVerticalStrut(15));
 
+        // Bouton de deconnexion
         JButton logoutButton = new JButton("Deconnexion");
 
         logoutButton.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -176,30 +186,6 @@ public class MainFrame extends JFrame {
         );
 
         return button;
-    }
-
-    private JPanel createPage(String title) {
-
-        JPanel panel = new JPanel(new BorderLayout());
-
-        panel.setBackground(new Color(244, 246, 250));
-        panel.setBorder(new EmptyBorder(25, 25, 25, 25));
-
-        JLabel heading = new JLabel(title);
-
-        heading.setFont(
-                new Font("SansSerif", Font.BOLD, 28)
-        );
-
-        JLabel message = new JLabel(
-                "Bienvenue, " + session.getFullName()
-                + " - Module en cours de developpement"
-        );
-
-        panel.add(heading, BorderLayout.NORTH);
-        panel.add(message, BorderLayout.CENTER);
-
-        return panel;
     }
 
     private void logout() {
