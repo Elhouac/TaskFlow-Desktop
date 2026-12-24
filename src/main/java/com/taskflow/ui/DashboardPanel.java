@@ -185,13 +185,6 @@ public class DashboardPanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(UITheme.ASH_CANVAS);
 
-        UITheme.SidebarPanel sidebar = new UITheme.SidebarPanel(session, "Dashboard", item -> {
-            if (navigationListener != null) {
-                navigationListener.accept(item);
-            }
-        });
-        add(sidebar, BorderLayout.WEST);
-
         if (session != null && session.getRole() == Role.MEMBER) {
             add(createRestrictedPanel(), BorderLayout.CENTER);
             return;

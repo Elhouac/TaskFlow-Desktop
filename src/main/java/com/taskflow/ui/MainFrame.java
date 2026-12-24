@@ -181,12 +181,39 @@ public class MainFrame extends JFrame {
                 new Dimension(Integer.MAX_VALUE, 45)
         );
 
-        button.addActionListener(e ->
-                cardLayout.show(contentPanel, page)
-        );
+       button.addActionListener(e -> showPage(page));
 
         return button;
     }
+
+private void showPage(String page) {
+
+    for (Component component : contentPanel.getComponents()) {
+
+        if ("dashboard".equals(page)
+                && component instanceof DashboardPanel panel) {
+
+            panel.refreshData();
+
+        } else if ("projects".equals(page)
+                && component instanceof ProjectsPanel panel) {
+
+            panel.refreshData();
+
+        } else if ("members".equals(page)
+                && component instanceof MembersPanel panel) {
+
+            panel.refreshData();
+
+        } else if ("tasks".equals(page)
+                && component instanceof TasksPanel panel) {
+
+            panel.refreshData();
+        }
+    }
+
+    cardLayout.show(contentPanel, page);
+}
 
     private void logout() {
 

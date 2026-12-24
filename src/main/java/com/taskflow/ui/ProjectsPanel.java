@@ -156,12 +156,7 @@ public class ProjectsPanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(UITheme.ASH_CANVAS);
 
-        UITheme.SidebarPanel sidebar = new UITheme.SidebarPanel(session, "Projets", item -> {
-            if (navigationListener != null) {
-                navigationListener.accept(item);
-            }
-        });
-        add(sidebar, BorderLayout.WEST);
+
 
         JPanel mainArea = new JPanel(new BorderLayout(0, UITheme.GAP));
         mainArea.setBackground(UITheme.ASH_CANVAS);
