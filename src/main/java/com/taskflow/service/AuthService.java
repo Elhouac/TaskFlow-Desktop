@@ -5,6 +5,7 @@
 package com.taskflow.service;
 
 import com.taskflow.dao.AdminDAO;
+import com.taskflow.dao.MemberDAO;
 import com.taskflow.exception.ServiceException;
 import com.taskflow.model.Admin;
 import com.taskflow.model.AccountCredentials;
@@ -19,7 +20,9 @@ import java.util.Locale;
 public class AuthService {
 
     private final AdminDAO adminDAO = new AdminDAO();
+    private final MemberDAO memberDAO = new MemberDAO();
 
+    // Inscription d'un administrateur
     public int registerAdmin(String fullName, String email,
                              char[] password)
             throws ServiceException {
@@ -58,6 +61,7 @@ public class AuthService {
         }
     }
 
+    // Authentification ADMIN ou MEMBER
     public Session login(Role role, String email,
                          char[] password)
             throws ServiceException {
@@ -76,18 +80,19 @@ public class AuthService {
 
             Optional<AccountCredentials> result;
 
+            // Selection du DAO selon le role
             if (role == Role.ADMIN) {
 
                 result = adminDAO.findCredentialsByEmail(email);
 
             } else {
 
-                throw new ServiceException(
-                        "Connexion membre pas encore disponible"
-                );
+                result = memberDAO.findCredentialsByEmail(email);
             }
 
+            // Verification de l'existence du compte
             if (result.isEmpty()) {
+
                 throw new ServiceException(
                         "Email ou mot de passe incorrect"
                 );
@@ -95,6 +100,7 @@ public class AuthService {
 
             AccountCredentials account = result.get();
 
+            // Verification du mot de passe
             if (!PasswordUtil.verify(
                     password, account.getPasswordHash())) {
 
@@ -103,6 +109,7 @@ public class AuthService {
                 );
             }
 
+            // Creation de la session
             return new Session(
                     account.getUserId(),
                     account.getAdminId(),
@@ -118,6 +125,7 @@ public class AuthService {
         }
     }
 
+    // Normalisation et validation de l'email
     private String normalizeEmail(String email)
             throws ServiceException {
 
