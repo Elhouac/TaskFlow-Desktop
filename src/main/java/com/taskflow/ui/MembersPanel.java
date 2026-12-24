@@ -4,7 +4,9 @@
  */
 package com.taskflow.ui;
 
-import com.taskflow.model.Role;
+
+import com.taskflow.model.Task;
+import com.taskflow.service.TaskService;
 
 import com.taskflow.model.Member;
 import com.taskflow.model.Session;
@@ -32,6 +34,7 @@ public class MembersPanel extends javax.swing.JPanel {
     
     private final Session session;
 private final MemberService memberService = new MemberService();
+private final TaskService taskService = new TaskService();
  private TableRowSorter<DefaultTableModel> sorter;
 private DefaultTableModel tableModel;
 private boolean loading = false;
@@ -97,6 +100,7 @@ private boolean loading = false;
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
 
         btnViewTasks.setText("Voir les taches");
+        btnViewTasks.addActionListener(this::btnViewTasksActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -480,6 +484,74 @@ private boolean loading = false;
         );
     }
 }
+    private void showMemberTasks() {
+
+    if (loading) {
+        return;
+    }
+
+    int row = getSelectedModelRow();
+
+    if (row == -1) {
+        return;
+    }
+
+    int memberId = (Integer) tableModel.getValueAt(row, 0);
+    String memberName = (String) tableModel.getValueAt(row, 1);
+
+    setBusy(true);
+
+    SwingWorker<List<Task>, Void> worker = new SwingWorker<>() {
+
+        @Override
+        protected List<Task> doInBackground()
+                throws ServiceException {
+
+            return taskService.listTasksForMember(
+                    session, memberId
+            );
+        }
+
+        @Override
+        protected void done() {
+
+            try {
+
+                List<Task> tasks = get();
+
+                MemberTasksForm form = new MemberTasksForm();
+
+                form.setTasks(tasks);
+
+                JOptionPane.showMessageDialog(
+                        MembersPanel.this,
+                        form,
+                        "Tâches de " + memberName,
+                        JOptionPane.PLAIN_MESSAGE
+                );
+
+            } catch (InterruptedException e) {
+
+                Thread.currentThread().interrupt();
+
+            } catch (ExecutionException e) {
+
+                JOptionPane.showMessageDialog(
+                        MembersPanel.this,
+                        e.getCause().getMessage(),
+                        "Erreur",
+                        JOptionPane.ERROR_MESSAGE
+                );
+
+            } finally {
+
+                setBusy(false);
+            }
+        }
+    };
+
+    worker.execute();
+}
     
     private void deleteMemberAsync(int memberId) {
 
@@ -626,6 +698,10 @@ private boolean loading = false;
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
          showDeleteConfirmation();
     }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void btnViewTasksActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewTasksActionPerformed
+          showMemberTasks();
+    }//GEN-LAST:event_btnViewTasksActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

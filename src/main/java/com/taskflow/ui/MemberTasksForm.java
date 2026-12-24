@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package com.taskflow.ui;
+import com.taskflow.model.Task;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -16,7 +19,34 @@ public class MemberTasksForm extends javax.swing.JPanel {
     public MemberTasksForm() {
         initComponents();
     }
+    
+    public void setTasks(List<Task> tasks) {
 
+    DefaultTableModel model = new DefaultTableModel(
+        new String[]{
+            "ID", "Titre", "Statut",
+            "Priorité", "Échéance"
+        }, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    for (Task task : tasks) {
+
+        model.addRow(new Object[]{
+            task.getId(),
+            task.getTitle(),
+            task.getStatus(),
+            task.getPriority(),
+            task.getDueDate()
+        });
+    }
+
+    tblMemberTasks.setModel(model);
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -27,9 +57,9 @@ public class MemberTasksForm extends javax.swing.JPanel {
     private void initComponents() {
 
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblMemberTasks = new javax.swing.JTable();
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblMemberTasks.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
                 {null, null, null, null, null},
@@ -40,7 +70,7 @@ public class MemberTasksForm extends javax.swing.JPanel {
                 "ID", "Titre", "Status", "Priorité", "Échéance"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblMemberTasks);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -63,6 +93,6 @@ public class MemberTasksForm extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JTable tblMemberTasks;
     // End of variables declaration//GEN-END:variables
 }
